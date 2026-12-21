@@ -1,0 +1,20 @@
+services:
+  web:
+    image: ${IMAGE_REPOSITORY:?set IMAGE_REPOSITORY}:${IMAGE_TAG:?set IMAGE_TAG}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      FLASK_ENV: production
+      SESSION_TYPE: redis
+      SESSION_COOKIE_SECURE: "true"
+      TRUST_PROXY_HEADERS: "false"
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+      - /srv/app/instance:rw,noexec,nosuid,size=32m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    pids_limit: 150

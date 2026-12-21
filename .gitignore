@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets and local data
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+instance/
+flask_session/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+*.log
+*.pem
+*.key
+.DS_Store

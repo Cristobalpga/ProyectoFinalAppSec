@@ -1,0 +1,43 @@
+name: Deploy production (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: '40-character commit SHA published in GHCR'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Validate immutable image tag
+        shell: bash
+        run: |
+          [[ "${{ inputs.image_tag }}" =~ ^[a-f0-9]{40}$ ]] || { echo 'Use a 40-character commit SHA'; exit 1; }
+      - name: Configure SSH agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.PRODUCTION_SSH_KEY }}
+      - name: Pin production host key
+        env:
+          KNOWN_HOSTS: ${{ secrets.PRODUCTION_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Pull and deploy image
+        env:
+          PRODUCTION_HOST: ${{ secrets.PRODUCTION_HOST }}
+          PRODUCTION_USER: ${{ secrets.PRODUCTION_USER }}
+          GHCR_USER: ${{ secrets.GHCR_USER }}
+          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
+          IMAGE_REPOSITORY: ghcr.io/${{ github.repository }}
+        shell: bash
+        run: |
+          printf '%s' "$GHCR_PULL_TOKEN" | ssh -o BatchMode=yes "$PRODUCTION_USER@$PRODUCTION_HOST" \
+            "docker login ghcr.io -u '$GHCR_USER' --password-stdin && cd /opt/gestion-comercial && IMAGE_REPOSITORY='$IMAGE_REPOSITORY' IMAGE_TAG='$IMAGE_TAG' docker compose -f compose.production.yml up -d --pull always --remove-orphans"
