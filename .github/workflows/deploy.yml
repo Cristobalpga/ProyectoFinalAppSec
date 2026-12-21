@@ -18,7 +18,7 @@ jobs:
         run: |
           [[ "${{ inputs.image_tag }}" =~ ^[a-f0-9]{40}$ ]] || { echo 'Use a 40-character commit SHA'; exit 1; }
       - name: Configure SSH agent
-        uses: webfactory/ssh-agent@v0.9.0
+        uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.PRODUCTION_SSH_KEY }}
       - name: Pin production host key
